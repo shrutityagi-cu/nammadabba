@@ -4,6 +4,10 @@ import { ArrowRight } from "lucide-react";
 
 import Features from "@/components/features";
 import Plans from "@/components/plans";
+import ProductShowcase from "@/components/product-showcase";
+import HowItWorks from "@/components/how-it-works";
+import Testimonials from "@/components/testimonials";
+import Footer from "@/components/footer";
 export default function LandingPage() {
           return (
                     <main className="min-h-screen bg-black text-white">
@@ -79,6 +83,7 @@ export default function LandingPage() {
                                         </div>
                               </section>
                               <Features />
+                              <ProductShowcase />
                               <Plans />
                     </main>
           );
