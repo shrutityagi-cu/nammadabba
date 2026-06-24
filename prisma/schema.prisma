@@ -1,0 +1,148 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAUSED
+  CANCELLED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PREPARING
+  OUT_FOR_DELIVERY
+  DELIVERED
+  CANCELLED
+}
+
+model User {
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  password      String
+  phone         String?
+  role          UserRole       @default(USER)
+
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  subscriptions Subscription[]
+  orders        Order[]
+  pauseRequests PauseRequest[]
+
+  @@index([email])
+  @@index([role])
+}
+
+model Product {
+  id            String      @id @default(cuid())
+
+  name          String
+  description   String
+  image         String
+  category      String
+
+  price         Float
+
+  isAvailable   Boolean     @default(true)
+
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  orders        Order[]
+
+  @@index([category])
+  @@index([isAvailable])
+}
+
+model Subscription {
+  id            String               @id @default(cuid())
+
+  userId        String
+  user          User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  mealsPerDay   Int
+  planName      String
+
+  status        SubscriptionStatus   @default(ACTIVE)
+
+  startDate     DateTime
+  endDate       DateTime?
+
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+
+  @@index([userId])
+  @@index([status])
+}
+
+model DeliverySlot {
+  id            String      @id @default(cuid())
+
+  slotName      String
+
+  startTime     String
+  endTime       String
+
+  createdAt     DateTime    @default(now())
+
+  orders        Order[]
+
+  @@unique([slotName])
+}
+
+model Order {
+  id              String          @id @default(cuid())
+
+  userId          String
+  user            User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  productId       String
+  product         Product         @relation(fields: [productId], references: [id])
+
+  deliverySlotId  String
+  deliverySlot    DeliverySlot    @relation(fields: [deliverySlotId], references: [id])
+
+  orderDate       DateTime
+
+  status          OrderStatus     @default(PENDING)
+
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([userId])
+  @@index([productId])
+  @@index([deliverySlotId])
+  @@index([status])
+  @@index([orderDate])
+}
+
+model PauseRequest {
+  id            String      @id @default(cuid())
+
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  startDate     DateTime
+  endDate       DateTime
+
+  approved      Boolean     @default(false)
+
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([userId])
+  @@index([approved])
+}

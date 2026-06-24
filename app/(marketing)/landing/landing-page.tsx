@@ -8,6 +8,11 @@ import ProductShowcase from "@/components/product-showcase";
 import HowItWorks from "@/components/how-it-works";
 import Testimonials from "@/components/testimonials";
 import Footer from "@/components/footer";
+import ProductsTable from "@/components/admin/products-table";
+import DeliverySlots from "@/components/admin/delivery-slots";
+import PauseRequests from "@/components/admin/pause-requests";
+
+
 export default function LandingPage() {
           return (
                     <main className="min-h-screen bg-black text-white">
@@ -84,6 +89,12 @@ export default function LandingPage() {
                               </section>
                               <Features />
                               <ProductShowcase />
+                              <HowItWorks />
+                              <Testimonials />
+                              <ProductsTable />
+                              <DeliverySlots />
+                              <PauseRequests />
+                              <Footer />
                               <Plans />
                     </main>
           );
